@@ -1,8 +1,16 @@
+from __future__ import annotations
+
 import dis
 from dataclasses import dataclass
 
 
-_YIELD_VALUE_OPCODE = dis.opmap["YIELD_VALUE"]
+# 제너레이터/코루틴이 멈추는 지점의 opcode. 3.8~3.10은 yield from과 await가
+# YIELD_FROM에서 멈추고, 3.11+는 YIELD_FROM이 사라져 opmap에 없다(YIELD_VALUE만 남음).
+_SUSPEND_OPCODES = frozenset(
+    dis.opmap[name]
+    for name in ("YIELD_VALUE", "YIELD_FROM")
+    if name in dis.opmap
+)
 
 
 def is_suspended_return(frame):
@@ -13,20 +21,23 @@ def is_suspended_return(frame):
     code = getattr(frame, "f_code", None)
     bytecode = getattr(code, "co_code", b"")
 
-    # Python 3.11/3.12는 f_lasti를 YIELD_VALUE에서, 3.13은 그다음 RESUME에서 보고한다.
+    # f_lasti 위치는 버전마다 다르다. 3.8~3.12는 suspend opcode 자리(offset),
+    # 3.13은 그다음 RESUME(offset-2), 3.8~3.10의 YIELD_FROM은 resume 시 재실행하려고
+    # f_lasti를 한 명령어 되감아 opcode 앞(offset+2)을 가리킨다.
     candidate_offsets = (
         instruction_offset,
         instruction_offset - 2,
+        instruction_offset + 2,
     )
 
     return any(
         0 <= offset < len(bytecode)
-        and bytecode[offset] == _YIELD_VALUE_OPCODE
+        and bytecode[offset] in _SUSPEND_OPCODES
         for offset in candidate_offsets
     )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CallContext:
     # 이벤트가 일어난 호출 하나를 나타낸다. 만든 뒤에는 바꾸지 않는다.
     call_id: int
