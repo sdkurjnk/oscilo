@@ -86,7 +86,8 @@ jobs:
             }
 
   test:
-    runs-on: ubuntu-latest
+    # 22.04 고정: ubuntu-latest(26.04)의 setup-python 매니페스트에는 EOL인 3.8~3.10이 없다.
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
         python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13']
