@@ -6,7 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "oscilo"
 dynamic = ["version"]
 authors = [{name = "sdkurjnk", email = "sdkurjnk@naver.com"}]
-license = "MIT"
+# SPDX 문자열("MIT")은 setuptools 77+ 전용이고, 그 버전은 Python 3.8을 지원하지 않는다.
+# 3.8이 받는 구버전 setuptools도 받는 테이블 형식을 쓴다(신버전은 경고만 낼 뿐 빌드는 성공).
+license = {text = "MIT"}
 description = "Zero-invasive Python variable-change tracker powered by a C-extension trace engine with automatic scope resolution and JSONL history output"
 readme = "README.md"
 requires-python = ">=3.8"
