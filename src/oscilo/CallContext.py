@@ -21,10 +21,13 @@ def is_suspended_return(frame):
     code = getattr(frame, "f_code", None)
     bytecode = getattr(code, "co_code", b"")
 
-    # Python 3.11/3.12는 f_lasti를 suspend opcode에서, 3.13은 그다음 RESUME에서 보고한다.
+    # f_lasti 위치는 버전마다 다르다. 3.8~3.12는 suspend opcode 자리(offset),
+    # 3.13은 그다음 RESUME(offset-2), 3.8~3.10의 YIELD_FROM은 resume 시 재실행하려고
+    # f_lasti를 한 명령어 되감아 opcode 앞(offset+2)을 가리킨다.
     candidate_offsets = (
         instruction_offset,
         instruction_offset - 2,
+        instruction_offset + 2,
     )
 
     return any(

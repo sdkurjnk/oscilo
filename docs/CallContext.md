@@ -64,7 +64,9 @@ oscilo가 남기는 이벤트에는 그 변경이 어느 호출에서 일어났�
 
 CPython의 `sys.settrace`는 제너레이터나 코루틴이 `yield`로 잠깐 멈출 때도 `"return"` 이벤트를 보내고, 다시 이어서 실행될 때는 `"call"`을 또 보낸다. 이벤트 이름만 보고 판단하면 `yield` 한 번마다 호출이 끝났다고 착각해 컨텍스트를 지워 버린다.
 
-그래서 `is_suspended_return(frame)`으로 진짜 끝난 것인지 잠깐 멈춘 것인지를 가린다. `frame.f_lasti`가 가리키는 바이트코드가 suspend opcode이면 멈춘 것으로 본다. 3.11과 3.12에서는 `f_lasti`가 그 opcode를 가리키고 3.13에서는 그 다음의 `RESUME`을 가리키기 때문에, 현재 위치와 바로 앞 위치를 함께 확인한다. suspend opcode는 `YIELD_VALUE`이고, 3.8~3.10에서는 `yield from`과 `await`가 `YIELD_FROM`에서 멈추므로 그 버전에서만 `YIELD_FROM`도 함께 본다(3.11+에는 이 opcode가 없다). 이 판정은 라인 트레이서와 정리용 트레이서가 `on_return()`을 부르기 전에 하고, `on_return()`은 진짜 끝난 프레임만 받는다.
+그래서 `is_suspended_return(frame)`으로 진짜 끝난 것인지 잠깐 멈춘 것인지를 가린다. `frame.f_lasti` 근처의 바이트코드가 suspend opcode이면 멈춘 것으로 본다. suspend opcode는 `YIELD_VALUE`이고, 3.8~3.10에서는 `yield from`과 `await`가 `YIELD_FROM`에서 멈추므로 그 버전에서만 `YIELD_FROM`도 함께 본다(3.11+에는 이 opcode가 없다).
+
+`f_lasti`가 가리키는 위치는 버전마다 달라서 세 자리를 확인한다. 3.8~3.12는 opcode 그 자리, 3.13은 그 다음의 `RESUME`, 3.8~3.10의 `YIELD_FROM`은 resume 때 재실행하려고 `f_lasti`를 한 명령어 되감아 opcode 바로 앞을 가리킨다. 이 판정은 라인 트레이서와 정리용 트레이서가 `on_return()`을 부르기 전에 하고, `on_return()`은 진짜 끝난 프레임만 받는다.
 
 멈춘 것이라면 컨텍스트를 그대로 둔다. 나중에 같은 프레임이 다시 실행되면 `ensure_context()`가 기존 컨텍스트를 돌려주므로, 제너레이터 하나는 몇 번을 멈췄다 다시 시작하든 처음부터 끝까지 같은 `call_id`를 쓴다. `parent_call_id`와 `call_depth`도 처음 만들어질 때의 값을 유지한다.
 
