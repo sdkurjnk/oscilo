@@ -76,7 +76,7 @@ python setup.py build_ext --inplace     # C 확장만 빌드
 
 **요구 사항**
 
-- Python 3.11 이상
+- Python 3.8 이상
 - 소스 빌드 시 C 컴파일러 (GCC / Clang / MSVC)
 
 ## 빠른 시작

@@ -10,12 +10,13 @@ typedef enum {
 
 static PyObject *get_scope_dict(PyObject *frame, ScopeType domain)
 {
-    // 요청된 scope에 해당하는 dict를 고른다.
+    // 요청된 scope에 해당하는 dict를 고른다. PyFrame_GetLocals는 3.11+,
+    // PyFrame_GetGlobals는 3.9+라 속성 접근으로 3.8까지 지원한다(둘 다 new ref).
     if (domain == LOCAL || domain == ENCLOSING) {
-        return PyFrame_GetLocals((PyFrameObject *)frame);
+        return PyObject_GetAttrString(frame, "f_locals");
     }
     if (domain == GLOBAL) {
-        return PyFrame_GetGlobals((PyFrameObject *)frame);
+        return PyObject_GetAttrString(frame, "f_globals");
     }
     return NULL;
 }

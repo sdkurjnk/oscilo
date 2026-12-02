@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import dis
 from dataclasses import dataclass
 
@@ -26,7 +28,7 @@ def is_suspended_return(frame):
     )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CallContext:
     # 이벤트가 일어난 호출 하나를 나타낸다. 만든 뒤에는 바꾸지 않는다.
     call_id: int
