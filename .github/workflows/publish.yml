@@ -59,7 +59,7 @@ jobs:
         with:
           package-dir: ${{ steps.sdist.outputs.path }}
         env:
-          CIBW_BUILD: "cp311-* cp312-* cp313-*"
+          CIBW_BUILD: "cp38-* cp39-* cp310-* cp311-* cp312-* cp313-*"
           # i686 is excluded: inside the manylinux2014_i686 container on ubuntu-26.04
           # runners, DNS resolution fails and pip cannot reach PyPI (v1.0.8 publish failure).
           CIBW_ARCHS_LINUX: "x86_64"

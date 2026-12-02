@@ -76,7 +76,7 @@ python setup.py build_ext --inplace     # build the C extension only
 
 **Requirements**
 
-- Python 3.11+
+- Python 3.8+
 - A C compiler (GCC / Clang / MSVC) when building from source
 
 ## Quick start
