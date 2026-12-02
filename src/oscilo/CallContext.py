@@ -4,7 +4,13 @@ import dis
 from dataclasses import dataclass
 
 
-_YIELD_VALUE_OPCODE = dis.opmap["YIELD_VALUE"]
+# 제너레이터/코루틴이 멈추는 지점의 opcode. 3.8~3.10은 yield from과 await가
+# YIELD_FROM에서 멈추고, 3.11+는 YIELD_FROM이 사라져 opmap에 없다(YIELD_VALUE만 남음).
+_SUSPEND_OPCODES = frozenset(
+    dis.opmap[name]
+    for name in ("YIELD_VALUE", "YIELD_FROM")
+    if name in dis.opmap
+)
 
 
 def is_suspended_return(frame):
@@ -15,7 +21,7 @@ def is_suspended_return(frame):
     code = getattr(frame, "f_code", None)
     bytecode = getattr(code, "co_code", b"")
 
-    # Python 3.11/3.12는 f_lasti를 YIELD_VALUE에서, 3.13은 그다음 RESUME에서 보고한다.
+    # Python 3.11/3.12는 f_lasti를 suspend opcode에서, 3.13은 그다음 RESUME에서 보고한다.
     candidate_offsets = (
         instruction_offset,
         instruction_offset - 2,
@@ -23,7 +29,7 @@ def is_suspended_return(frame):
 
     return any(
         0 <= offset < len(bytecode)
-        and bytecode[offset] == _YIELD_VALUE_OPCODE
+        and bytecode[offset] in _SUSPEND_OPCODES
         for offset in candidate_offsets
     )
 
